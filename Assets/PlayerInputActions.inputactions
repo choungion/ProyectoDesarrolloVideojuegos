@@ -255,7 +255,7 @@
                     "path": "<Keyboard>/j",
                     "interactions": "",
                     "processors": "",
-                    "groups": "",
+                    "groups": ";Keyboard&Mouse",
                     "action": "Attack",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -284,19 +284,19 @@
                 },
                 {
                     "name": "",
-                    "id": "e74721f3-6fdd-4ae5-b3e4-d72b5a77caf1",
-                    "path": "<Mouse>/rightButton",
+                    "id": "ed9ac6b0-6ab5-4b02-b8fa-732d8d6d32ae",
+                    "path": "<Keyboard>/k",
                     "interactions": "",
                     "processors": "",
-                    "groups": "",
+                    "groups": ";Keyboard&Mouse",
                     "action": "RangedAttack",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
-                    "id": "ed9ac6b0-6ab5-4b02-b8fa-732d8d6d32ae",
-                    "path": "<Keyboard>/k",
+                    "id": "e74721f3-6fdd-4ae5-b3e4-d72b5a77caf1",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

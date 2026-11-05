@@ -47,28 +47,28 @@ public class PlayerCombat : MonoBehaviour
     void Update()
     {
         // Daga: J o Clic Izquierdo
-        if ((Input.GetKeyDown(KeyCode.J) || Input.GetMouseButtonDown(0)) && CanAct && Time.time >= nextMeleeTime)
-        {
-            nextMeleeTime = Time.time + meleeCooldown;
-            if (animator != null) animator.SetTrigger(AnimationStrings.attack);
-            StartCoroutine(MeleeRoutine());
-        }
+        //if ((Input.GetKeyDown(KeyCode.J) || Input.GetMouseButtonDown(0)) && CanAct && Time.time >= nextMeleeTime)
+        //{
+        //    nextMeleeTime = Time.time + meleeCooldown;
+        //    if (animator != null) animator.SetTrigger(AnimationStrings.attack);
+        //    StartCoroutine(MeleeRoutine());
+        //}
 
-        // Arco: K o Clic Derecho
-        if ((Input.GetKeyDown(KeyCode.K) || Input.GetMouseButtonDown(1)) && CanAct && arrows > 0 && Time.time >= nextBowTime)
-        {
-            nextBowTime = Time.time + bowCooldown;
-            arrows--;
-            arrowsChanged?.Invoke(arrows);
+        //// Arco: K o Clic Derecho
+        //if ((Input.GetKeyDown(KeyCode.K) || Input.GetMouseButtonDown(1)) && CanAct && arrows > 0 && Time.time >= nextBowTime)
+        //{
+        //    nextBowTime = Time.time + bowCooldown;
+        //    arrows--;
+        //    arrowsChanged?.Invoke(arrows);
 
-            if (animator != null) animator.SetTrigger(AnimationStrings.rangedAttack);
+        //    if (animator != null) animator.SetTrigger(AnimationStrings.rangedAttack);
 
-            if (arrowPrefab != null && firePoint != null)
-            {
-                Projectile arrow = Instantiate(arrowPrefab, firePoint.position, Quaternion.identity);
-                arrow.Launch(controller.IsFacingRight ? Vector2.right : Vector2.left, gameObject);
-            }
-        }
+        //    if (arrowPrefab != null && firePoint != null)
+        //    {
+        //        Projectile arrow = Instantiate(arrowPrefab, firePoint.position, Quaternion.identity);
+        //        arrow.Launch(controller.IsFacingRight ? Vector2.right : Vector2.left, gameObject);
+        //    }
+        //}
     }
     // -------------------------------------------------------------------
 
