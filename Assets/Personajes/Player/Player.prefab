@@ -11,11 +11,13 @@ GameObject:
   - component: {fileID: 4000539518404055746}
   - component: {fileID: 8563666057843247744}
   - component: {fileID: 6480558749047438565}
-  - component: {fileID: 7555518737847698215}
   - component: {fileID: 2509196998116993498}
   - component: {fileID: 1461878512600746255}
-  - component: {fileID: 8441319009919679906}
-  - component: {fileID: 6371098462584700738}
+  - component: {fileID: 8812450811847823836}
+  - component: {fileID: 1957769087370858364}
+  - component: {fileID: 2894176366152633657}
+  - component: {fileID: 2298316853999912568}
+  - component: {fileID: 8970633059751450428}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -117,24 +119,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
---- !u!114 &7555518737847698215
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 17978601931109312}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ef426835957f1e4b8088f5dd403938b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  walkSpeed: 5
-  runSpeed: 8
-  jumpImpulse: 10
-  _isMoving: 0
-  _isRunning: 0
-  _IsFacingRight: 1
 --- !u!114 &2509196998116993498
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -162,7 +146,7 @@ MonoBehaviour:
   m_ActionEvents:
   - m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 7555518737847698215}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
         m_MethodName: OnMove
         m_Mode: 0
@@ -181,12 +165,8 @@ MonoBehaviour:
     m_ActionId: b338e5d3-2c2b-4749-bac1-bc84b85d249e
     m_ActionName: Player/Look[/Mouse/delta]
   - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 4da1f0c3-119a-44ca-b068-6613722ad56c
-    m_ActionName: Player/Attack[/Mouse/leftButton]
-  - m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 7555518737847698215}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
         m_MethodName: OnRun
         m_Mode: 0
@@ -240,6 +220,18 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 35f9b6a0-5259-4a5d-b071-6d30bbfc4ddc
     m_ActionName: UI/TrackedDeviceOrientation
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: eba3eb7c-472a-4190-9895-1817360fb9d2
+    m_ActionName: Player/Jump[/Keyboard/space]
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: b5c148ae-cc15-4422-b248-bfdd3c187eef
+    m_ActionName: Player/Attack[/Keyboard/j,/Mouse/leftButton]
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 60cd0b33-a770-4922-a4f5-3bbb2206e6ba
+    m_ActionName: Player/RangedAttack[/Mouse/rightButton,/Keyboard/k]
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -266,39 +258,7 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &8441319009919679906
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 17978601931109312}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dcdc3c88ffa15934aa5a86ffce6c3768, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  castFilter:
-    useTriggers: 0
-    useLayerMask: 0
-    useDepth: 0
-    useOutsideDepth: 0
-    useNormalAngle: 0
-    useOutsideNormalAngle: 0
-    layerMask:
-      serializedVersion: 2
-      m_Bits: 0
-    minDepth: 0
-    maxDepth: 0
-    minNormalAngle: 0
-    maxNormalAngle: 0
-  groundDistance: 0.05
-  wallDistance: 0.2
-  ceilingDistance: 0.05
-  _IsGrounded: 0
-  _IsOnWall: 0
-  _IsOnCeiling: 0
---- !u!70 &6371098462584700738
+--- !u!70 &8812450811847823836
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -330,6 +290,106 @@ CapsuleCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: -0.038059473, y: -0.11417925}
-  m_Size: {x: 0.81604815, y: 1.8309729}
+  m_Offset: {x: -0.042877436, y: -0.20581126}
+  m_Size: {x: 1.5299621, y: 2.1988492}
   m_Direction: 0
+--- !u!114 &1957769087370858364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17978601931109312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcdc3c88ffa15934aa5a86ffce6c3768, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  castFilter:
+    useTriggers: 0
+    useLayerMask: 0
+    useDepth: 0
+    useOutsideDepth: 0
+    useNormalAngle: 0
+    useOutsideNormalAngle: 0
+    layerMask:
+      serializedVersion: 2
+      m_Bits: 0
+    minDepth: 0
+    maxDepth: 0
+    minNormalAngle: 0
+    maxNormalAngle: 0
+  groundDistance: 0.05
+  wallDistance: 0.2
+  ceilingDistance: 0.05
+  _IsGrounded: 0
+  _IsOnWall: 0
+  _IsOnCeiling: 0
+--- !u!114 &2894176366152633657
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17978601931109312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e29ea47645461f74d9bdf36122a8d0be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damageableHit:
+    m_PersistentCalls:
+      m_Calls: []
+  healthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  damageableDeath:
+    m_PersistentCalls:
+      m_Calls: []
+  _maxHealth: 100
+  _health: 100
+  _isAlive: 1
+  invincibilityTime: 0.5
+  hitStunTime: 0.25
+  destroyOnDeath: 0
+  destroyDelay: 0.8
+--- !u!114 &2298316853999912568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17978601931109312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ef426835957f1e4b8088f5dd403938b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkSpeed: 5
+  runSpeed: 8
+  jumpImpulse: 10
+  _isMoving: 0
+  _isRunning: 0
+  _IsFacingRight: 1
+--- !u!114 &8970633059751450428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17978601931109312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a81348425542644b46ff86a1da3e18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  meleeHitbox: {fileID: 0}
+  meleeDuration: 0.15
+  meleeCooldown: 0.35
+  arrowPrefab: {fileID: 0}
+  firePoint: {fileID: 0}
+  bowCooldown: 0.6
+  arrows: 10
+  arrowsChanged:
+    m_PersistentCalls:
+      m_Calls: []

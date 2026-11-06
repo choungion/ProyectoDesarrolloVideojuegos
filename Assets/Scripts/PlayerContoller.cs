@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(TouchingDirections))]
+[RequireComponent(typeof(Rigidbody2D), typeof(TouchingDirections), typeof(Damageable))]
 public class PlayerController : MonoBehaviour
 {
     public float walkSpeed = 5f;
@@ -12,6 +12,8 @@ public class PlayerController : MonoBehaviour
     public float jumpImpulse = 10f;
 
     TouchingDirections touchingDirections;
+    Damageable damageable;
+
     public float CurrentMoveSpeed
     {
         get
@@ -69,26 +71,32 @@ public class PlayerController : MonoBehaviour
     }
 
     public bool _IsFacingRight = true;
-    public bool IsFacingRight { get { return _IsFacingRight; } private set {
+    public bool IsFacingRight
+    {
+        get { return _IsFacingRight; }
+        private set
+        {
             if (_IsFacingRight != value)
             {
                 //da la vuelta
                 transform.localScale *= new Vector2(-1, 1);
             }
-            
-            _IsFacingRight = value; 
-        } }
+
+            _IsFacingRight = value;
+        }
+    }
 
 
     Rigidbody2D rb;
     Animator animator;
-    
+
 
     public void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
-        touchingDirections= GetComponent<TouchingDirections>();
+        touchingDirections = GetComponent<TouchingDirections>();
+        damageable = GetComponent<Damageable>();
     }
     // Start is called before the first frame update
     void Start()
@@ -104,30 +112,43 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.velocity = new Vector2(
-            moveInput.x * CurrentMoveSpeed,
-            rb.velocity.y
-        );
+        // Si está en knockback (hit stun), no se sobreescribe la velocidad
+        if (!damageable.LockVelocity)
+        {
+            rb.velocity = new Vector2(
+                moveInput.x * CurrentMoveSpeed,
+                rb.velocity.y
+            );
+        }
 
         animator.SetFloat(AnimationStrings.yVelocity, rb.velocity.y);
     }
 
     public void OnMove(InputAction.CallbackContext context)
     {
+        // Si murió, no se mueve
+        if (!damageable.IsAlive)
+        {
+            moveInput = Vector2.zero;
+            IsMoving = false;
+            return;
+        }
+
         moveInput = context.ReadValue<Vector2>();
         IsMoving = moveInput != Vector2.zero;
 
-        SetFacingDirection(moveInput); 
+        SetFacingDirection(moveInput);
 
     }
 
     private void SetFacingDirection(Vector2 moveInput)
     {
-        if(moveInput.x > 0 && !IsFacingRight)
+        if (moveInput.x > 0 && !IsFacingRight)
         {
             //face right
             IsFacingRight = true;
-        } else if (moveInput.x < 0 && IsFacingRight)
+        }
+        else if (moveInput.x < 0 && IsFacingRight)
         {
             //face left 
             IsFacingRight = false;
@@ -150,7 +171,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnJump(InputAction.CallbackContext context)
     {
-        if (context.started && touchingDirections.IsGrounded)
+        if (context.started && touchingDirections.IsGrounded && damageable.IsAlive)
         {
             animator.SetTrigger(AnimationStrings.jump);
             rb.velocity = new Vector2(rb.velocity.x, jumpImpulse);
