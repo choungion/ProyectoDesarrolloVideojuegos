@@ -1,0 +1,26 @@
+{
+ "tile": 16,
+ "columns": 20,
+ "icons": {
+  "sword": {"category": "weapons", "x": 0, "y": 0},
+  "bow": {"category": "weapons", "x": 16, "y": 0},
+  "shield": {"category": "equipment", "x": 0, "y": 16},
+  "helmet": {"category": "equipment", "x": 16, "y": 16},
+  "apple": {"category": "consumables", "x": 0, "y": 32},
+  "potion": {"category": "consumables", "x": 16, "y": 32},
+  "coin": {"category": "currency", "x": 0, "y": 48},
+  "gem": {"category": "currency", "x": 16, "y": 48},
+  "key": {"category": "currency", "x": 32, "y": 48},
+  "chest": {"category": "currency", "x": 48, "y": 48},
+  "log": {"category": "resources", "x": 0, "y": 64},
+  "pickaxe": {"category": "tools", "x": 0, "y": 80},
+  "map": {"category": "tools", "x": 16, "y": 80},
+  "gear": {"category": "menu", "x": 0, "y": 96},
+  "check": {"category": "menu", "x": 16, "y": 96},
+  "heart": {"category": "stats", "x": 0, "y": 112},
+  "mana": {"category": "stats", "x": 16, "y": 112},
+  "star": {"category": "stats", "x": 32, "y": 112},
+  "poison": {"category": "status", "x": 0, "y": 128},
+  "freeze": {"category": "status", "x": 16, "y": 128}
+ }
+}
