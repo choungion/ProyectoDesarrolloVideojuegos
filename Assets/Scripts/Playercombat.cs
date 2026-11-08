@@ -44,32 +44,59 @@ public class PlayerCombat : MonoBehaviour
     bool CanAct => damageable.IsAlive && !damageable.LockVelocity;
 
     // --- ATAJOS DE TECLADO TEMPORALES (Para probar sin Player Input) ---
+
     void Update()
     {
-        // Daga: J o Clic Izquierdo
-        //if ((Input.GetKeyDown(KeyCode.J) || Input.GetMouseButtonDown(0)) && CanAct && Time.time >= nextMeleeTime)
-        //{
-        //    nextMeleeTime = Time.time + meleeCooldown;
-        //    if (animator != null) animator.SetTrigger(AnimationStrings.attack);
-        //    StartCoroutine(MeleeRoutine());
-        //}
+        // Daga: J
+        if (Keyboard.current != null &&
+            Keyboard.current.jKey.wasPressedThisFrame &&
+            CanAct &&
+            Time.time >= nextMeleeTime)
+        {
+            nextMeleeTime = Time.time + meleeCooldown;
 
-        //// Arco: K o Clic Derecho
-        //if ((Input.GetKeyDown(KeyCode.K) || Input.GetMouseButtonDown(1)) && CanAct && arrows > 0 && Time.time >= nextBowTime)
-        //{
-        //    nextBowTime = Time.time + bowCooldown;
-        //    arrows--;
-        //    arrowsChanged?.Invoke(arrows);
+            if (animator != null)
+                animator.SetTrigger(AnimationStrings.attack);
 
-        //    if (animator != null) animator.SetTrigger(AnimationStrings.rangedAttack);
+            StartCoroutine(MeleeRoutine());
+        }
 
-        //    if (arrowPrefab != null && firePoint != null)
-        //    {
-        //        Projectile arrow = Instantiate(arrowPrefab, firePoint.position, Quaternion.identity);
-        //        arrow.Launch(controller.IsFacingRight ? Vector2.right : Vector2.left, gameObject);
-        //    }
-        //}
+        // Arco: K
+        if (Keyboard.current != null &&
+            Keyboard.current.kKey.wasPressedThisFrame &&
+            CanAct &&
+            arrows > 0 &&
+            Time.time >= nextBowTime)
+        {
+            nextBowTime = Time.time + bowCooldown;
+
+            arrows--;
+            arrowsChanged?.Invoke(arrows);
+
+            if (animator != null)
+                animator.SetTrigger(AnimationStrings.rangedAttack);
+
+            if (arrowPrefab != null && firePoint != null)
+            {
+                Vector2 direction = controller.IsFacingRight
+                    ? Vector2.right
+                    : Vector2.left;
+
+                Vector3 spawnPosition = firePoint.position;
+                spawnPosition.x = transform.position.x +
+                    (controller.IsFacingRight ? 0.6f : -0.6f);
+
+                Projectile arrow = Instantiate(
+                    arrowPrefab,
+                    spawnPosition,
+                    Quaternion.identity
+                );
+
+                arrow.Launch(direction, gameObject);
+            }
+        }
     }
+
     // -------------------------------------------------------------------
 
     // Métodos para el Player Input (si luego decides conectarlos)
@@ -83,15 +110,48 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
+    void UpdateMeleeDirection()
+    {
+        if (meleeHitbox == null)
+            return;
+
+        Transform hitboxTransform = meleeHitbox.transform;
+
+        float direction = controller.IsFacingRight ? 1f : -1f;
+
+        // Compensar si el jugador gira con Scale X negativo
+        if (transform.lossyScale.x < 0f)
+        {
+            direction *= -1f;
+        }
+
+        Vector3 position = hitboxTransform.localPosition;
+
+        position.x = 0.8f * direction;
+
+        hitboxTransform.localPosition = position;
+    }
+
     IEnumerator MeleeRoutine()
     {
-        if (meleeHitbox != null)
-        {
-            meleeHitbox.enabled = true;
-            yield return new WaitForSeconds(meleeDuration);
-            meleeHitbox.enabled = false;
-        }
+        if (meleeHitbox == null)
+            yield break;
+
+        UpdateMeleeDirection();
+
+        MeleeDamage meleeDamage =
+            meleeHitbox.GetComponent<MeleeDamage>();
+
+        if (meleeDamage != null)
+            meleeDamage.ResetHits();
+
+        meleeHitbox.enabled = true;
+
+        yield return new WaitForSeconds(meleeDuration);
+
+        meleeHitbox.enabled = false;
     }
+
 
     public void OnRangedAttack(InputAction.CallbackContext context)
     {

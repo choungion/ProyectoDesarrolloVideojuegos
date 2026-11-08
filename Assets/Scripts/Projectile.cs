@@ -43,13 +43,28 @@ public class Projectile : MonoBehaviour
         if (other.isTrigger) return;                              // ignora otros triggers
         if (owner != null && other.transform.IsChildOf(owner)) return; // ignora al que dispara
 
+
+    EnemyHealth enemy = other.GetComponentInParent<EnemyHealth>();
+
+    if (enemy != null)
+    {
+        enemy.TakeDamage(damage);
+    }
+    else
+    {
         Damageable target = other.GetComponentInParent<Damageable>();
+
         if (target != null)
         {
             float dir = Mathf.Sign(rb.velocity.x);
             if (dir == 0) dir = 1;
-            target.Hit(damage, new Vector2(knockback.x * dir, knockback.y));
+
+            target.Hit(
+                damage,
+                new Vector2(knockback.x * dir, knockback.y)
+            );
         }
+    }
         Destroy(gameObject); // se destruye al chocar con cualquier cosa sólida
     }
 }
