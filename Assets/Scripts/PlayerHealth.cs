@@ -1,5 +1,7 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -10,33 +12,120 @@ public class PlayerHealth : MonoBehaviour
     [Header("Interfaz")]
     public Slider healthSlider;
 
+    [Header("Animacion")]
+    public Animator playerAnimator;
+
+    [Header("Efectos visuales")]
+    public SpriteRenderer playerSprite;
+    public Color healColor = new Color(0.4f, 0.7f, 1f, 1f);
+    public Color damageColor = new Color(1f, 0.35f, 0.35f, 1f);
+    public float healEffectDuration = 0.4f;
+    public float damageEffectDuration = 0.2f;
+
+    [Header("Pociones")]
+    public int potions = 3;
+    public GameObject[] potionIcons;
+
+    private PlayerController playerController;
+    private PlayerCombat playerCombat;
+    private bool isDead = false;
+
+    private Coroutine colorRoutine;
+    private Color originalColor = Color.white;
+
+    private void Awake()
+    {
+        if (playerAnimator == null)
+            playerAnimator = GetComponentInChildren<Animator>();
+
+        if (playerSprite == null)
+            playerSprite = GetComponentInChildren<SpriteRenderer>();
+
+        if (playerSprite != null)
+            originalColor = playerSprite.color;
+
+        playerController = GetComponent<PlayerController>();
+        playerCombat = GetComponent<PlayerCombat>();
+    }
+
     private void Start()
     {
         currentHealth = maxHealth;
         UpdateHealthBar();
+        UpdatePotionHUD();
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current != null &&
+            Keyboard.current.hKey.wasPressedThisFrame)
+        {
+            if (!isDead && potions > 0 &&
+                currentHealth < maxHealth)
+            {
+                Heal(25f);
+                potions--;
+                UpdatePotionHUD();
+            }
+        }
     }
 
     public void TakeDamage(float damage)
     {
-        if (currentHealth <= 0)
+        if (isDead || damage <= 0)
             return;
 
         currentHealth = Mathf.Max(0, currentHealth - damage);
         UpdateHealthBar();
 
-        Debug.Log("Vida del jugador: " + currentHealth);
-
         if (currentHealth <= 0)
+        {
             Die();
+        }
+        else
+        {
+            if (playerAnimator != null)
+                playerAnimator.SetTrigger("hurt");
+
+            ShowColor(damageColor, damageEffectDuration);
+        }
+
+        Debug.Log("Vida del jugador: " + currentHealth);
     }
 
     public void Heal(float amount)
     {
-        if (currentHealth <= 0)
+        if (isDead || amount <= 0 ||
+            currentHealth >= maxHealth)
             return;
 
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         UpdateHealthBar();
+
+        ShowColor(healColor, healEffectDuration);
+
+        Debug.Log("Jugador curado. Vida: " + currentHealth);
+    }
+
+    private void ShowColor(Color color, float duration)
+    {
+        if (playerSprite == null)
+            return;
+
+        if (colorRoutine != null)
+            StopCoroutine(colorRoutine);
+
+        colorRoutine = StartCoroutine(ColorEffect(color, duration));
+    }
+
+    private IEnumerator ColorEffect(Color color, float duration)
+    {
+        playerSprite.color = color;
+
+        yield return new WaitForSeconds(duration);
+
+        playerSprite.color = originalColor;
+        colorRoutine = null;
     }
 
     private void UpdateHealthBar()
@@ -49,8 +138,46 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    private void UpdatePotionHUD()
+    {
+        if (potionIcons == null)
+            return;
+
+        for (int i = 0; i < potionIcons.Length; i++)
+        {
+            if (potionIcons[i] != null)
+                potionIcons[i].SetActive(i < potions);
+        }
+    }
+
     private void Die()
     {
+        if (isDead)
+            return;
+
+        isDead = true;
+
+        if (colorRoutine != null)
+        {
+            StopCoroutine(colorRoutine);
+            colorRoutine = null;
+        }
+
+        if (playerSprite != null)
+            playerSprite.color = originalColor;
+
+        if (playerAnimator != null)
+        {
+            playerAnimator.ResetTrigger("hurt");
+            playerAnimator.SetTrigger("death");
+        }
+
+        if (playerCombat != null)
+            playerCombat.enabled = false;
+
+        if (playerController != null)
+            playerController.enabled = false;
+
         Debug.Log("El jugador ha muerto");
     }
 }

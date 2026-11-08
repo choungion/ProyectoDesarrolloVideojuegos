@@ -3,37 +3,44 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Ataque cuerpo a cuerpo (daga) y a distancia (arco) del jugador.
-/// Los métodos OnAttack / OnRangedAttack se conectan en el PlayerInput igual que OnMove.
-/// </summary>
 [RequireComponent(typeof(PlayerController), typeof(Damageable))]
 public class PlayerCombat : MonoBehaviour
 {
     [Header("Daga")]
-    public Collider2D meleeHitbox;        // hijo con Attack + Collider2D trigger
-    public float meleeDuration = 0.15f;   // tiempo que el hitbox está activo
+    public Collider2D meleeHitbox;
+    public float meleeDuration = 0.15f;
     public float meleeCooldown = 0.35f;
 
     [Header("Arco")]
     public Projectile arrowPrefab;
-    public Transform firePoint;           // hijo del Player, delante del arco
-    public float bowCooldown = 0.6f;
+    public Transform firePoint;
+    public float bowCooldown = 0.7f;
     public int arrows = 10;
-    public UnityEvent<int> arrowsChanged; // para el HUD / inventario
+    public UnityEvent<int> arrowsChanged;
 
-    PlayerController controller;
-    Damageable damageable;
-    Animator animator;
-    float nextMeleeTime;
-    float nextBowTime;
+    [Header("Sincronizacion del arco")]
+    [Tooltip("Tiempo de respaldo si el Animation Event no funciona")]
+    public float arrowReleaseDelay = 0.35f;
+
+    private PlayerController controller;
+    private Damageable damageable;
+    private Animator animator;
+
+    private float nextMeleeTime;
+    private float nextBowTime;
+
+    private bool pendingArrow;
+    private bool facingRightAtShot;
+    private Coroutine arrowRoutine;
 
     void Awake()
     {
         controller = GetComponent<PlayerController>();
         damageable = GetComponent<Damageable>();
         animator = GetComponent<Animator>();
-        if (meleeHitbox != null) meleeHitbox.enabled = false;
+
+        if (meleeHitbox != null)
+            meleeHitbox.enabled = false;
     }
 
     void Start()
@@ -41,73 +48,40 @@ public class PlayerCombat : MonoBehaviour
         arrowsChanged?.Invoke(arrows);
     }
 
-    bool CanAct => damageable.IsAlive && !damageable.LockVelocity;
-
-    // --- ATAJOS DE TECLADO TEMPORALES (Para probar sin Player Input) ---
+    bool CanAct =>
+        damageable != null &&
+        damageable.IsAlive &&
+        !damageable.LockVelocity;
 
     void Update()
     {
+        if (Keyboard.current == null)
+            return;
+
         // Daga: J
-        if (Keyboard.current != null &&
-            Keyboard.current.jKey.wasPressedThisFrame &&
-            CanAct &&
-            Time.time >= nextMeleeTime)
-        {
-            nextMeleeTime = Time.time + meleeCooldown;
-
-            if (animator != null)
-                animator.SetTrigger(AnimationStrings.attack);
-
-            StartCoroutine(MeleeRoutine());
-        }
+        if (Keyboard.current.jKey.wasPressedThisFrame)
+            TryMeleeAttack();
 
         // Arco: K
-        if (Keyboard.current != null &&
-            Keyboard.current.kKey.wasPressedThisFrame &&
-            CanAct &&
-            arrows > 0 &&
-            Time.time >= nextBowTime)
-        {
-            nextBowTime = Time.time + bowCooldown;
-
-            arrows--;
-            arrowsChanged?.Invoke(arrows);
-
-            if (animator != null)
-                animator.SetTrigger(AnimationStrings.rangedAttack);
-
-            if (arrowPrefab != null && firePoint != null)
-            {
-                Vector2 direction = controller.IsFacingRight
-                    ? Vector2.right
-                    : Vector2.left;
-
-                Vector3 spawnPosition = firePoint.position;
-                spawnPosition.x = transform.position.x +
-                    (controller.IsFacingRight ? 0.6f : -0.6f);
-
-                Projectile arrow = Instantiate(
-                    arrowPrefab,
-                    spawnPosition,
-                    Quaternion.identity
-                );
-
-                arrow.Launch(direction, gameObject);
-            }
-        }
+        if (Keyboard.current.kKey.wasPressedThisFrame)
+            TryRangedAttack();
     }
 
-    // -------------------------------------------------------------------
+    // =========================
+    // ATAQUE CON DAGA
+    // =========================
 
-    // Métodos para el Player Input (si luego decides conectarlos)
-    public void OnAttack(InputAction.CallbackContext context)
+    void TryMeleeAttack()
     {
-        if (context.started && CanAct && Time.time >= nextMeleeTime)
-        {
-            nextMeleeTime = Time.time + meleeCooldown;
-            if (animator != null) animator.SetTrigger(AnimationStrings.attack);
-            StartCoroutine(MeleeRoutine());
-        }
+        if (!CanAct || Time.time < nextMeleeTime)
+            return;
+
+        nextMeleeTime = Time.time + meleeCooldown;
+
+        if (animator != null)
+            animator.SetTrigger(AnimationStrings.attack);
+
+        StartCoroutine(MeleeRoutine());
     }
 
     void UpdateMeleeDirection()
@@ -115,21 +89,15 @@ public class PlayerCombat : MonoBehaviour
         if (meleeHitbox == null)
             return;
 
-        Transform hitboxTransform = meleeHitbox.transform;
-
         float direction = controller.IsFacingRight ? 1f : -1f;
 
-        // Compensar si el jugador gira con Scale X negativo
         if (transform.lossyScale.x < 0f)
-        {
             direction *= -1f;
-        }
 
-        Vector3 position = hitboxTransform.localPosition;
-
+        Vector3 position = meleeHitbox.transform.localPosition;
         position.x = 0.8f * direction;
 
-        hitboxTransform.localPosition = position;
+        meleeHitbox.transform.localPosition = position;
     }
 
     IEnumerator MeleeRoutine()
@@ -152,23 +120,100 @@ public class PlayerCombat : MonoBehaviour
         meleeHitbox.enabled = false;
     }
 
+    // =========================
+    // ATAQUE CON ARCO
+    // =========================
+
+    void TryRangedAttack()
+    {
+        if (!CanAct ||
+            arrows <= 0 ||
+            pendingArrow ||
+            Time.time < nextBowTime ||
+            arrowPrefab == null ||
+            firePoint == null ||
+            animator == null)
+            return;
+
+        nextBowTime = Time.time + bowCooldown;
+
+        arrows--;
+        arrowsChanged?.Invoke(arrows);
+
+        pendingArrow = true;
+        facingRightAtShot = controller.IsFacingRight;
+
+        animator.ResetTrigger(AnimationStrings.rangedAttack);
+        animator.SetTrigger(AnimationStrings.rangedAttack);
+
+        Debug.Log("ATAQUE CON ARCO ACTIVADO");
+
+        // Respaldo por si el Animation Event no se ejecuta
+        arrowRoutine = StartCoroutine(ArrowReleaseRoutine());
+    }
+
+    IEnumerator ArrowReleaseRoutine()
+    {
+        yield return new WaitForSeconds(arrowReleaseDelay);
+
+        if (pendingArrow)
+        {
+            Debug.Log("Disparo mediante tiempo de respaldo");
+            ShootArrow();
+        }
+
+        arrowRoutine = null;
+    }
+
+    // Animation Event: colocar donde se suelta la cuerda
+    public void ShootArrow()
+    {
+        Debug.Log("EVENTO SHOOT ARROW EJECUTADO");
+
+        if (!pendingArrow)
+            return;
+
+        pendingArrow = false;
+
+        if (!CanAct || arrowPrefab == null || firePoint == null)
+            return;
+
+        Vector2 direction = facingRightAtShot
+            ? Vector2.right
+            : Vector2.left;
+
+        Vector3 spawnPosition = firePoint.position;
+
+        float offset = Mathf.Abs(firePoint.localPosition.x);
+
+        spawnPosition.x = transform.position.x +
+            (facingRightAtShot ? offset : -offset);
+
+        Projectile arrow = Instantiate(
+            arrowPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        arrow.Launch(direction, gameObject);
+
+        Debug.Log("FLECHA DISPARADA");
+    }
+
+    // =========================
+    // PLAYER INPUT
+    // =========================
+
+    public void OnAttack(InputAction.CallbackContext context)
+    {
+        if (context.started)
+            TryMeleeAttack();
+    }
 
     public void OnRangedAttack(InputAction.CallbackContext context)
     {
-        if (context.started && CanAct && arrows > 0 && Time.time >= nextBowTime)
-        {
-            nextBowTime = Time.time + bowCooldown;
-            arrows--;
-            arrowsChanged?.Invoke(arrows);
-
-            if (animator != null) animator.SetTrigger(AnimationStrings.rangedAttack);
-
-            if (arrowPrefab != null && firePoint != null)
-            {
-                Projectile arrow = Instantiate(arrowPrefab, firePoint.position, Quaternion.identity);
-                arrow.Launch(controller.IsFacingRight ? Vector2.right : Vector2.left, gameObject);
-            }
-        }
+        if (context.started)
+            TryRangedAttack();
     }
 
     public void AddArrows(int amount)
