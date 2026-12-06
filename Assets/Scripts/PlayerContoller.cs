@@ -18,7 +18,7 @@ public class PlayerController : MonoBehaviour
     {
         get
         {
-            if (IsMoving && !touchingDirections.IsOnWall)
+            if (IsMoving && (!touchingDirections.IsOnWall || touchingDirections.IsGrounded))
             {
                 if (isRunning)
                 {
@@ -35,8 +35,8 @@ public class PlayerController : MonoBehaviour
                 return 0;
             }
         }
-
     }
+
     Vector2 moveInput;
 
     [SerializeField]
@@ -86,10 +86,8 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-
     Rigidbody2D rb;
     Animator animator;
-
 
     public void Awake()
     {
@@ -98,6 +96,7 @@ public class PlayerController : MonoBehaviour
         touchingDirections = GetComponent<TouchingDirections>();
         damageable = GetComponent<Damageable>();
     }
+
     // Start is called before the first frame update
     void Start()
     {
@@ -115,10 +114,16 @@ public class PlayerController : MonoBehaviour
         // Si está en knockback (hit stun), no se sobreescribe la velocidad
         if (!damageable.LockVelocity)
         {
-            rb.velocity = new Vector2(
-                moveInput.x * CurrentMoveSpeed,
-                rb.velocity.y
-            );
+            float targetX = moveInput.x * CurrentMoveSpeed;
+            float targetY = rb.velocity.y;
+
+            // Evita deslizarse solo hacia atrás al quedarse quieto en el suelo/rampa
+            if (!IsMoving && touchingDirections.IsGrounded && Mathf.Abs(rb.velocity.y) < 0.2f)
+            {
+                targetY = 0f;
+            }
+
+            rb.velocity = new Vector2(targetX, targetY);
         }
 
         animator.SetFloat(AnimationStrings.yVelocity, rb.velocity.y);
@@ -138,7 +143,6 @@ public class PlayerController : MonoBehaviour
         IsMoving = moveInput != Vector2.zero;
 
         SetFacingDirection(moveInput);
-
     }
 
     private void SetFacingDirection(Vector2 moveInput)
@@ -165,8 +169,6 @@ public class PlayerController : MonoBehaviour
         {
             isRunning = false;
         }
-
-
     }
 
     public void OnJump(InputAction.CallbackContext context)
