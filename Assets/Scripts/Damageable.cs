@@ -32,6 +32,8 @@ public class Damageable : MonoBehaviour
 
     Animator animator;
     Rigidbody2D rb;
+    PlayerSFX playerSFX;
+    EnemySFX enemySFX;
     bool isInvincible;
     float timeSinceHit;
     float stunTimer;
@@ -61,8 +63,9 @@ public class Damageable : MonoBehaviour
 
             if (!value)
             {
+                if (enemySFX != null) enemySFX.PlayDeath();
                 damageableDeath?.Invoke();
-                if (destroyOnDeath) Destroy(gameObject, destroyDelay);
+                if (destroyOnDeath) Destroy(gameObject, Mathf.Max(destroyDelay, 0.35f));
             }
         }
     }
@@ -71,6 +74,8 @@ public class Damageable : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
+        playerSFX = GetComponent<PlayerSFX>();
+        enemySFX = GetComponent<EnemySFX>();
         _health = _maxHealth;
         if (animator != null) animator.SetBool(AnimationStrings.isAlive, true);
     }
@@ -101,6 +106,8 @@ public class Damageable : MonoBehaviour
 
         if (animator != null) animator.SetTrigger(AnimationStrings.hit);
         if (rb != null) rb.velocity = knockback;
+        if (playerSFX != null) playerSFX.PlayHurt();
+        if (enemySFX != null) enemySFX.PlayHurt();
 
         damageableHit?.Invoke(damage, knockback);
         Health -= damage;
