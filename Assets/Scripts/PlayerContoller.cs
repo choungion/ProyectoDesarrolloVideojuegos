@@ -13,6 +13,7 @@ public class PlayerController : MonoBehaviour
 
     TouchingDirections touchingDirections;
     Damageable damageable;
+    PlayerSFX playerSFX;
 
     public float CurrentMoveSpeed
     {
@@ -95,6 +96,7 @@ public class PlayerController : MonoBehaviour
         animator = GetComponent<Animator>();
         touchingDirections = GetComponent<TouchingDirections>();
         damageable = GetComponent<Damageable>();
+        playerSFX = GetComponent<PlayerSFX>();
     }
 
     // Start is called before the first frame update
@@ -124,6 +126,12 @@ public class PlayerController : MonoBehaviour
             }
 
             rb.velocity = new Vector2(targetX, targetY);
+
+            // Sonido de pasos al moverse en el suelo
+            if (IsMoving && touchingDirections.IsGrounded && Mathf.Abs(targetX) > 0.1f && playerSFX != null)
+            {
+                playerSFX.PlayStep();
+            }
         }
 
         animator.SetFloat(AnimationStrings.yVelocity, rb.velocity.y);
@@ -177,6 +185,28 @@ public class PlayerController : MonoBehaviour
         {
             animator.SetTrigger(AnimationStrings.jump);
             rb.velocity = new Vector2(rb.velocity.x, jumpImpulse);
+
+            if (playerSFX != null)
+            {
+                playerSFX.PlayJump();
+            }
+        }
+    }
+
+    // Llamar desde tu lógica/animación de ataque o daño
+    public void TriggerAttackSFX()
+    {
+        if (playerSFX != null)
+        {
+            playerSFX.PlayAttack();
+        }
+    }
+
+    public void TriggerHurtSFX()
+    {
+        if (playerSFX != null)
+        {
+            playerSFX.PlayHurt();
         }
     }
 }

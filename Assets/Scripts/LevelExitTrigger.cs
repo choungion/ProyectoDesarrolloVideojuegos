@@ -13,6 +13,10 @@ public class LevelExitTrigger : MonoBehaviour
     [Header("Modo de transición")]
     [SerializeField] private TransitionMode mode = TransitionMode.MoveWithinScene;
 
+    [Header("Música al cambiar de nivel")]
+    [SerializeField] private AudioClip nextLevelMusic;
+    [SerializeField] [Range(0f, 1f)] private float musicVolume = 0.5f;
+
     [Header("Si cambias de escena")]
     [SerializeField] private string nextSceneName = "NivelFinal";
 
@@ -34,6 +38,11 @@ public class LevelExitTrigger : MonoBehaviour
     {
         if (triggered || !other.CompareTag("Player")) return;
         triggered = true;
+
+        if (MusicFader.Instance != null && nextLevelMusic != null)
+        {
+            MusicFader.Instance.PlayMusicWithFade(nextLevelMusic, musicVolume);
+        }
 
         if (mode == TransitionMode.LoadSceneByName)
         {
