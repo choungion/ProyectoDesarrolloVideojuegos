@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,6 +33,11 @@ public class PlayerHealth : MonoBehaviour
 
     private Coroutine colorRoutine;
     private Color originalColor = Color.white;
+
+    public event Action OnDeath;
+    public bool IsDead => isDead;
+    public bool IsInvulnerable { get; set; }
+
 
     private void Awake()
     {
@@ -72,7 +78,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(float damage)
     {
-        if (isDead || damage <= 0)
+        if (isDead || IsInvulnerable || damage <= 0)
             return;
 
         currentHealth = Mathf.Max(0, currentHealth - damage);
@@ -179,5 +185,34 @@ public class PlayerHealth : MonoBehaviour
             playerController.enabled = false;
 
         Debug.Log("El jugador ha muerto");
+
+        OnDeath?.Invoke();
+    }
+
+    public void Revive()
+    {
+        if (!isDead)
+            return;
+
+        isDead = false;
+        currentHealth = maxHealth;
+        UpdateHealthBar();
+
+        if (playerSprite != null)
+            playerSprite.color = originalColor;
+
+        if (playerAnimator != null)
+        {
+            playerAnimator.ResetTrigger("death");
+            playerAnimator.Play("isMoving");
+        }
+
+        if (playerCombat != null)
+            playerCombat.enabled = true;
+
+        if (playerController != null)
+            playerController.enabled = true;
+
+        Debug.Log("Jugador revivido en el checkpoint");
     }
 }
