@@ -6,13 +6,8 @@ public class EnemyHealth : MonoBehaviour
     public float maxHealth = 100f;
     public float currentHealth;
 
-    [Header("Al morir")]
-    public bool destroyAfterDeath = true;
-    public float destroyDelay = 1.2f;
-
     private Animator animator;
     private BanditAI banditAI;
-    private EnemySFX enemySFX;
     private bool isDead = false;
 
     void Start()
@@ -20,7 +15,6 @@ public class EnemyHealth : MonoBehaviour
         currentHealth = maxHealth;
         animator = GetComponent<Animator>();
         banditAI = GetComponent<BanditAI>();
-        enemySFX = GetComponent<EnemySFX>();
     }
 
     public void TakeDamage(float damage)
@@ -37,48 +31,24 @@ public class EnemyHealth : MonoBehaviour
         }
         else
         {
-            if (enemySFX != null)
-                enemySFX.PlayHurt();
-
-            if (animator != null)
-                animator.SetTrigger("Hurt");
+            animator.SetTrigger("Hurt");
         }
     }
 
     void Die()
     {
-        if (isDead) return;
-
         isDead = true;
-
-        if (enemySFX != null)
-            enemySFX.PlayDeath();
 
         if (banditAI != null)
             banditAI.enabled = false;
 
-        foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
-        {
-            col.enabled = false;
-        }
-
         Rigidbody2D rb = GetComponent<Rigidbody2D>();
+
         if (rb != null)
-        {
-            rb.velocity = Vector2.zero;
-            rb.simulated = false;
-        }
+            rb.velocity = new Vector2(0, rb.velocity.y);
 
-        if (animator != null)
-        {
-            animator.ResetTrigger("Attack");
-            animator.SetTrigger("Death");
-        }
-
-        if (destroyAfterDeath)
-        {
-            Destroy(gameObject, destroyDelay);
-        }
+        animator.ResetTrigger("Attack");
+        animator.SetTrigger("Death");
 
         Debug.Log("Bandit derrotado");
     }

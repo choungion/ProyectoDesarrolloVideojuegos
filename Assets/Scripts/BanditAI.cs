@@ -20,7 +20,6 @@ public class BanditAI : MonoBehaviour
     private Rigidbody2D rb;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
-    private EnemySFX enemySFX;
 
     private float nextAttackTime;
     private bool isDead = false;
@@ -45,7 +44,6 @@ public class BanditAI : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
-        enemySFX = GetComponent<EnemySFX>();
     }
 
     void FixedUpdate()
@@ -80,21 +78,16 @@ public class BanditAI : MonoBehaviour
             );
 
             animator.SetInteger("AnimState", 2);
-
-            if (enemySFX != null)
-                enemySFX.PlayStep();
         }
         else
-        {
+        { 
+
             StopMoving();
             animator.SetInteger("AnimState", 1);
 
             if (Time.time >= nextAttackTime)
             {
                 animator.SetTrigger("Attack");
-
-                if (enemySFX != null)
-                    enemySFX.PlayAttack();
 
                 nextAttackTime =
                     Time.time + attackCooldown;
@@ -151,9 +144,6 @@ public class BanditAI : MonoBehaviour
         isDead = true;
 
         StopMoving();
-
-        if (enemySFX != null)
-            enemySFX.PlayDeath();
 
         if (animator != null)
         {

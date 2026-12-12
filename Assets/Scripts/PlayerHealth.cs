@@ -29,7 +29,6 @@ public class PlayerHealth : MonoBehaviour
 
     private PlayerController playerController;
     private PlayerCombat playerCombat;
-    private PlayerSFX playerSFX;
     private bool isDead = false;
 
     private Coroutine colorRoutine;
@@ -53,7 +52,6 @@ public class PlayerHealth : MonoBehaviour
 
         playerController = GetComponent<PlayerController>();
         playerCombat = GetComponent<PlayerCombat>();
-        playerSFX = GetComponent<PlayerSFX>();
     }
 
     private void Start()
@@ -85,9 +83,6 @@ public class PlayerHealth : MonoBehaviour
 
         currentHealth = Mathf.Max(0, currentHealth - damage);
         UpdateHealthBar();
-
-        if (playerSFX != null)
-            playerSFX.PlayHurt();
 
         if (currentHealth <= 0)
         {
