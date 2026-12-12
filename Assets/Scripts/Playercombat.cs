@@ -25,7 +25,6 @@ public class PlayerCombat : MonoBehaviour
     private PlayerController controller;
     private Damageable damageable;
     private Animator animator;
-    private PlayerSFX playerSFX;
 
     private float nextMeleeTime;
     private float nextBowTime;
@@ -39,7 +38,6 @@ public class PlayerCombat : MonoBehaviour
         controller = GetComponent<PlayerController>();
         damageable = GetComponent<Damageable>();
         animator = GetComponent<Animator>();
-        playerSFX = GetComponent<PlayerSFX>();
 
         if (meleeHitbox != null)
             meleeHitbox.enabled = false;
@@ -79,9 +77,6 @@ public class PlayerCombat : MonoBehaviour
             return;
 
         nextMeleeTime = Time.time + meleeCooldown;
-
-        if (playerSFX != null)
-            playerSFX.PlayAttack();
 
         if (animator != null)
             animator.SetTrigger(AnimationStrings.attack);
@@ -182,9 +177,6 @@ public class PlayerCombat : MonoBehaviour
 
         if (!CanAct || arrowPrefab == null || firePoint == null)
             return;
-
-        if (playerSFX != null)
-            playerSFX.PlayBowAttack();
 
         Vector2 direction = facingRightAtShot
             ? Vector2.right
