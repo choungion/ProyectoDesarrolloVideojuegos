@@ -5,8 +5,11 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerHealth))]
 public class PlayerRespawn : MonoBehaviour
 {
+    [Header("Comportamiento al morir")]
+    [SerializeField] private bool autoRespawnOnDeath = false;
+
     [Header("Tiempos")]
-    [Tooltip("Segundos que se ve la animación de muerte antes de reaparecer")]
+    [Tooltip("Segundos que se ve la animaciÃ³n de muerte antes de reaparecer")]
     [SerializeField] private float respawnDelay = 1f;
 
     [Tooltip("Invulnerabilidad tras reaparecer, para que el enemigo no lo mate otra vez")]
@@ -48,13 +51,11 @@ public class PlayerRespawn : MonoBehaviour
 
         if (hasCheckpoint && checkpointScene == scene)
         {
-            // Volvemos al mismo nivel: usamos el checkpoint guardado de ESTE nivel
             respawnPoint = checkpointPosition;
             TeleportTo(respawnPoint);
         }
         else
         {
-            // Nivel nuevo: el inicio del nivel es el punto de respawn
             respawnPoint = transform.position;
             hasCheckpoint = true;
             checkpointScene = scene;
@@ -76,9 +77,16 @@ public class PlayerRespawn : MonoBehaviour
         Debug.Log("Checkpoint guardado en " + respawnPoint);
     }
 
+    public static void ResetCheckpointState()
+    {
+        hasCheckpoint = false;
+        checkpointScene = null;
+        checkpointPosition = Vector3.zero;
+    }
+
     private void HandleDeath()
     {
-        if (isRespawning)
+        if (!autoRespawnOnDeath || isRespawning)
             return;
 
         StartCoroutine(RespawnRoutine());
@@ -88,7 +96,6 @@ public class PlayerRespawn : MonoBehaviour
     {
         isRespawning = true;
 
-        // PlayerHealth ya desactivó el control, así que el jugador no se mueve
         yield return new WaitForSeconds(respawnDelay);
 
         TeleportTo(respawnPoint);
@@ -108,7 +115,6 @@ public class PlayerRespawn : MonoBehaviour
     {
         if (body != null)
         {
-            // Unity 6: cambia velocity por linearVelocity
             body.velocity = Vector2.zero;
             body.angularVelocity = 0f;
             body.position = position;
@@ -118,5 +124,4 @@ public class PlayerRespawn : MonoBehaviour
             transform.position = position;
         }
     }
-
 }
