@@ -10,6 +10,9 @@ public class BanditAI : MonoBehaviour
     [Header("Movimiento")]
     public float moveSpeed = 2f;
 
+    [Header("Orientación")]
+    public bool flipSpriteX = false;
+
     [Header("Ataque")]
     public float attackCooldown = 1.5f;
     public float attackDamage = 10f;
@@ -104,7 +107,8 @@ public class BanditAI : MonoBehaviour
         if (horizontalDistance > 0.05f &&
             spriteRenderer != null)
         {
-            spriteRenderer.flipX = direction > 0;
+            bool faceRight = direction > 0f;
+            spriteRenderer.flipX = flipSpriteX ? faceRight : !faceRight;
         }
     }
 
