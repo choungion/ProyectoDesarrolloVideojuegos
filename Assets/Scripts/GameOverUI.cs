@@ -4,6 +4,9 @@ using UnityEngine.UI;
 
 public class GameOverUI : MonoBehaviour
 {
+    [Header("Comportamiento")]
+    [SerializeField] private bool showOnDeath = true;
+
     [Header("UI de Muerte")]
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private Button restartButton;
@@ -13,6 +16,7 @@ public class GameOverUI : MonoBehaviour
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     private PlayerHealth playerHealth;
+    private bool subscribed;
 
     private void Awake()
     {
@@ -36,17 +40,25 @@ public class GameOverUI : MonoBehaviour
 
     private void OnEnable()
     {
+        if (!showOnDeath) return;
+
         if (playerHealth == null)
             playerHealth = FindFirstObjectByType<PlayerHealth>();
 
         if (playerHealth != null)
+        {
             playerHealth.OnDeath += ShowGameOver;
+            subscribed = true;
+        }
     }
 
     private void OnDisable()
     {
-        if (playerHealth != null)
+        if (subscribed && playerHealth != null)
+        {
             playerHealth.OnDeath -= ShowGameOver;
+            subscribed = false;
+        }
     }
 
     public void ShowGameOver()
